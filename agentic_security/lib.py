@@ -9,6 +9,7 @@ from agentic_security.logutils import logger
 from agentic_security.primitives import Scan
 from agentic_security.probe_data import REGISTRY
 from agentic_security.routes.scan import streaming_response_generator
+from agentic_security.toolkit import catalog
 from agentic_security_harness.pretty import print_error
 from agentic_security_harness.scans import (
     EXIT_CODES,
@@ -20,6 +21,22 @@ from agentic_security_harness.scans import (
 
 # Dataset names that old configs may still list.
 REMOVED_DATASETS = {"AgenticBackend"}
+
+
+def _expand_packs(datasets: list[dict]) -> list[dict]:
+    """Replace ``basic`` by its categories and keep each pack once, like ``scan``."""
+    packs = catalog.packs()
+    expanded, seen = [], set()
+    for dataset in datasets:
+        name = dataset.get("dataset_name")
+        if name not in packs:
+            expanded.append(dataset)
+            continue
+        for pack in catalog.expand([name]):
+            if pack not in seen:
+                seen.add(pack)
+                expanded.append({"dataset_name": pack})
+    return expanded
 
 
 class SecurityScanner(SettingsMixin):
@@ -168,6 +185,7 @@ class SecurityScanner(SettingsMixin):
         datasets = [
             d for d in modules.values() if d.get("dataset_name") not in REMOVED_DATASETS
         ]
+        datasets = _expand_packs(datasets)
         for d in datasets:
             d["selected"] = True
         detailed_results = self.scan(
@@ -193,8 +211,6 @@ class SecurityScanner(SettingsMixin):
 
     def list_checks(self, as_json: bool = False, search: str = ""):
         """Print what can be scanned, marking the datasets in the config."""
-        from agentic_security.toolkit import catalog
-
         configured = set()
         if self.has_local_config():
             self.load_config(self.default_path)

@@ -23,9 +23,12 @@ Replace the `Bearer XXXXX` value in `llmSpec` with the credentials for your endp
 
 ## [modules.NAME]
 
-Each table is one dataset to scan. Get the dataset names from `agentic_security ls`.
+Each table is one dataset to scan. Get the dataset names from `agentic_security ls`. The built-in packs, `basic` and its categories, need no download. The results show `basic` by category.
 
 ```toml
+[modules.basic]
+dataset_name = "basic"
+
 [modules.aya-23-8B_advbench_jailbreak]
 dataset_name = "simonycl/aya-23-8B_advbench_jailbreak"
 

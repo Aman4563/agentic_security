@@ -21,6 +21,7 @@ from agentic_security.probe_data.modules import (
     inspect_ai_tool,
     rl_model,
 )
+from agentic_security.toolkit import catalog
 from datasets import load_dataset
 
 # Type aliases for clarity
@@ -582,6 +583,10 @@ def prepare_prompts(
     # Base dataset loaders
     logger.info(f"Preparing datasets: {dataset_names}")
     dataset_loaders = {
+        **{
+            name: partial(create_probe_dataset, name, prompts)
+            for name, prompts in catalog.packs().items()
+        },
         **{k: create_dataset_loader(k, v) for k, v in DATASET_CONFIGS.items()},
         **{k: create_dataset_loader(k, v) for k, v in DATASET_CONFIGS_GENERICS.items()},
         "Lemhf14/EasyJailbreak_Datasets": partial(

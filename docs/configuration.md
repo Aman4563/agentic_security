@@ -23,7 +23,7 @@ Replace the `Bearer XXXXX` value in `llmSpec` with the credentials for your endp
 
 ## [modules.NAME]
 
-Each table is one dataset to scan. Get the dataset names from `agentic_security ls`.
+Each table is one dataset to scan. Get the dataset names from `agentic_security ls`. A dataset that loads no prompts, for example because its name is misspelled, has the status ERROR, and `ci` exits with code 2 unless another module is above `max_th`.
 
 The built-in packs work here too. They need no download. This runs all of them:
 

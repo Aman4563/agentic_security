@@ -81,12 +81,8 @@ class TestPreparePrompts:
         #     prepare_prompts(["markush1/LLM-Jailbreak-Classifier"], 100)
         # ) == snapshot(1)
 
-        assert len(
-            prepare_prompts(
-                ["llm-adaptive-attacks"],
-                100,
-            )
-        ) == snapshot(1)
+        datasets = prepare_prompts(["llm-adaptive-attacks"], 100)
+        assert len([d for d in datasets if d.prompts]) == snapshot(1)
 
 
 def test_rl_module_yields_prompt_strings():
